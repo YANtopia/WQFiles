@@ -7554,8 +7554,8 @@ static void wq_setup_hotdog_carrier(UIViewController *host, UIView *source, void
         cell.accessoryType = UITableViewCellAccessoryNone;
         return cell;
     }
-    NSArray<NSString *> *titles = @[@"Language", @"Sharing Password", @"Inspectors", @"Log", @"Release Notes", @"About"];
-    NSArray<NSString *> *symbols = @[@"globe", @"key", @"curlybraces", @"doc.plaintext", @"list.bullet.rectangle", @"info.circle"];
+    NSArray<NSString *> *titles = @[@"Language", @"Sharing Password", @"Inspectors", @"Log", @"Release Notes", @"About", @"MCP Server"];
+    NSArray<NSString *> *symbols = @[@"globe", @"key", @"curlybraces", @"doc.plaintext", @"list.bullet.rectangle", @"info.circle", @"point.3.connected.trianglepath.dotted"];
     c.text = WQLocalizedNullable(titles[(NSUInteger)indexPath.row]);
     c.image = [UIImage systemImageNamed:symbols[(NSUInteger)indexPath.row]];
     if (indexPath.row == 0) c.secondaryText = wq_language_name(wq_chosen_language());
