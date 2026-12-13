@@ -197,5 +197,11 @@
 			</dict>
 		</dict>
 	</array>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>When MCP LAN mode is on, clients on the local network can use the Bearer token to reach the files WQ Files can access.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
 </dict>
 </plist>

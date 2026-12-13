@@ -7436,7 +7436,7 @@ static void wq_setup_hotdog_carrier(UIViewController *host, UIView *source, void
 {
     // section 2: Access Route, hotd0g Local Setup, Reset Access Cache (last, and
     // only where worse_query can run: it repairs worse_query's App Group cache)
-    return section == 0 ? 11 : section == 1 ? 6 : (wq_worse_query_supported_os() ? 3 : 2);
+    return section == 0 ? 11 : section == 1 ? 7 : (wq_worse_query_supported_os() ? 3 : 2);
 }
 
 - (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section
@@ -7598,6 +7598,8 @@ static void wq_setup_hotdog_carrier(UIViewController *host, UIView *source, void
         [self.navigationController pushViewController:[WQLogViewController new] animated:YES];
     } else if (indexPath.row == 4) {
         wq_open_release_notes(self.navigationController);
+    } else if (indexPath.row == 6) {
+        wq_present_mcp_panel(self);
     } else {
         NSString *version = [NSString stringWithFormat:@"%@\n\n%@", wq_app_version_line(), wq_credit_line()];
         UIAlertController *alert = wq_alert_controller(@"WQ Files", version, UIAlertControllerStyleAlert);
@@ -8148,6 +8150,15 @@ static void wq_setup_hotdog_carrier(UIViewController *host, UIView *source, void
         cell.selectionStyle = UITableViewCellSelectionStyleNone;
         return cell;
     }
+    if (indexPath.section == 2 && indexPath.row == 12) {
+        UIListContentConfiguration *v = [UIListContentConfiguration valueCellConfiguration];
+        v.text = WQLocalizedNullable(@"MCP Server");
+        v.image = [UIImage systemImageNamed:@"point.3.connected.trianglepath.dotted"];
+        v.secondaryText = WQMCPServer.shared.running ? WQMCPServer.shared.activeURL : WQLocalized(@"Off");
+        cell.contentConfiguration = v;
+        cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
+        return cell;
+    }
     if (indexPath.section == 2) {
         cell.accessoryType = UITableViewCellAccessoryNone;
         NSInteger row = indexPath.row;
@@ -8227,6 +8238,10 @@ static void wq_setup_hotdog_carrier(UIViewController *host, UIView *source, void
         } else {
             wq_confirm_reset_access_cache(self, nil);
         }
+        return;
+    }
+    if (indexPath.section == 2 && indexPath.row == 12) {
+        wq_present_mcp_panel(self);
         return;
     }
     if (indexPath.section == 2) return;
@@ -8579,6 +8594,9 @@ static BOOL wq_crashed_last_run_take(void);
     window.rootViewController = wq_make_root_view_controller();
     [window makeKeyAndVisible];
     self.window = window;
+    // Starts the MCP listener again when the switch was left on; the silent
+    // audio loop then keeps this app reachable while it is in the background.
+    [WQMCPServer.shared startIfEnabled];
     [self applyThemeTint];
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(applyThemeTint)
                                                name:WQThemeChangedNotification object:nil];

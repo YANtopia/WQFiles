@@ -1,0 +1,60 @@
+name: Build WQFiles MCP (unsigned IPA)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '*.m'
+      - '*.h'
+      - '*.swift'
+      - 'Info.plist'
+      - 'build.sh'
+      - '.github/workflows/build.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          swift --version
+
+      - name: Build IPA (tests + clang + ad-hoc sign)
+        run: bash build.sh
+
+      - name: Checksum
+        run: |
+          shasum -a 256 WQFiles.ipa | tee WQFiles.ipa.sha256
+          ls -lh WQFiles.ipa
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WQFiles-MCP-unsigned
+          path: |
+            WQFiles.ipa
+            WQFiles.ipa.sha256
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete latest-mcp --yes --cleanup-tag || true
+          gh release create latest-mcp \
+            WQFiles.ipa WQFiles.ipa.sha256 \
+            --title "WQFiles 0.9.63 + MCP (build ${{ github.run_number }})" \
+            --notes "Unsigned IPA built from ${{ github.sha }} by GitHub Actions.
+
+          MCP endpoint: http://127.0.0.1:18765/mcp (Bearer token shown in WQ Files → Settings → MCP Server).
+          Optional LAN mode binds all IPv4 interfaces; HTTP is plaintext, use only on a trusted network.
+
+          Sign with LCSign/AltStore/SideStore keeping the App Group, then open Settings → MCP Server in the app and enable it."
