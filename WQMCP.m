@@ -42,7 +42,8 @@ static NSError *WQMCPError(NSString *message)
 
 static NSString *WQMCPTokenDirectory(void)
 {
-    NSString *support = NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, YES).firstObject;
+    NSArray<NSString *> *paths = NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, YES);
+    NSString *support = paths.firstObject;
     return [support stringByAppendingPathComponent:@"WQMCP"];
 }
 
@@ -280,13 +281,13 @@ static NSData *WQMCPWAVData(void)
 
 - (NSString *)localURL
 {
-    return [NSString stringWithFormat:@"http://127.0.0.1:%u/mcp", kWQMCPPort];
+    return [NSString stringWithFormat:@"http://127.0.0.1:%u/mcp", (unsigned)kWQMCPPort];
 }
 
 - (NSString *)lanURL
 {
     NSString *ip = WQMCPIPv4Address();
-    return ip.length ? [NSString stringWithFormat:@"http://%@:%u/mcp", ip, kWQMCPPort] : nil;
+    return ip.length ? [NSString stringWithFormat:@"http://%@:%u/mcp", ip, (unsigned)kWQMCPPort] : nil;
 }
 
 - (NSString *)activeURL
@@ -318,7 +319,7 @@ static NSData *WQMCPWAVData(void)
     addr.sin_port = htons(kWQMCPPort);
     addr.sin_addr.s_addr = lan ? htonl(INADDR_ANY) : htonl(INADDR_LOOPBACK);
     if (bind(fd, (struct sockaddr *)&addr, sizeof addr) != 0 || listen(fd, 16) != 0) {
-        if (errorText) *errorText = [NSString stringWithFormat:WQLocalized(@"Port %u is unavailable. Another app may be using it."), kWQMCPPort];
+        if (errorText) *errorText = [NSString stringWithFormat:WQLocalized(@"Port %u is unavailable. Another app may be using it."), (unsigned)kWQMCPPort];
         close(fd);
         return NO;
     }
@@ -976,7 +977,7 @@ static NSString *WQMCPAppContainer(NSString *bundleID)
     NSInteger total = (NSInteger)entries.count;
     NSArray *page = offset < total ? [entries subarrayWithRange:NSMakeRange((NSUInteger)offset, (NSUInteger)MIN(limit, total - offset))] : @[];
     return @{@"path": path, @"total": @(total), @"offset": @(offset),
-             @"has_more": @(offset + page.count < (NSUInteger)total), @"entries": page};
+             @"has_more": @((NSUInteger)offset + page.count < (NSUInteger)total), @"entries": page};
 }
 
 - (NSDictionary *)toolStat:(NSDictionary *)arguments error:(NSError **)error
@@ -1066,7 +1067,7 @@ static NSString *WQMCPAppContainer(NSString *bundleID)
     } else {
         data = [content dataUsingEncoding:NSUTF8StringEncoding];
     }
-    if (data.length > 4 * 1024 * 1024) {
+    if (data.length > (NSUInteger)(4 * 1024 * 1024)) {
         if (error) *error = WQMCPError(@"Files over 4 MiB are not supported by this tool");
         return nil;
     }
@@ -1196,7 +1197,7 @@ static NSString *WQMCPAppContainer(NSString *bundleID)
     NSMutableArray<NSDictionary *> *queue = [@[@{@"path": root, @"depth": @0}] mutableCopy];
     NSUInteger visited = 0;
     BOOL truncated = NO;
-    while (queue.count && results.count < (NSUInteger)limit && visited < 2000) {
+    while (queue.count && results.count < (NSUInteger)limit && visited < (NSUInteger)2000) {
         NSDictionary *item = queue.firstObject;
         [queue removeObjectAtIndex:0];
         visited++;
