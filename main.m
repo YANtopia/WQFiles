@@ -37,6 +37,7 @@
 #import "WQTrash.h"
 #import "WQArchive.h"
 #import "WQWebServer.h"
+#import "WQMCP.h"
 #import "WQTheme.h"
 #import "WQSyntax.h"
 #import "WQMediaStream.h"
